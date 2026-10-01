@@ -13,12 +13,23 @@ function TitleTriumphs({profiles, searchParams}) {
     const [ showCompleted, setShowCompleted ] = useState(false);
     const destinySeals = useDestinySeals();
 
-    // get & save selected seal
+    // get selected seal, aggregated triumph completion statuses
     const { selectedSeal, triumphCompletions } = useMemo(() => {
-        const sealNameInQueryParam = searchParams.get("seal");
+        const sealName = searchParams.get("seal");
+        const seal = destinySeals.find(seal => seal?.displayProperties?.uiName === sealName);
+        const aggregateCompletions = aggregateTriumphs(profiles, destinySeals);
+
+        if (!seal) {
+            return { selectedSeal: undefined, triumphCompletions: aggregateCompletions };
+        }
+
+        const haveAllProfilesComplete = seal.children?.records?.every(
+            record => aggregateCompletions[record.hash]?.haveAllProfilesComplete
+        ) ?? false;
+
         return {
-            selectedSeal: destinySeals.find(seal => seal?.displayProperties?.uiName === sealNameInQueryParam),
-            triumphCompletions: aggregateTriumphs(profiles, destinySeals),
+            selectedSeal: { ...seal, haveAllProfilesComplete },
+            triumphCompletions: aggregateCompletions
         }
     }, [profiles, searchParams, destinySeals]);
 
@@ -26,14 +37,17 @@ function TitleTriumphs({profiles, searchParams}) {
         <h5>Triumphs:</h5>
         <div className="show-complete-toggle-container">
             <Form.Check type="switch" id="show-completed-toggled" label="show completed"
-                        onChange={(e) => {setShowCompleted(e.target.checked)}} />
+                        onChange={(e) => {
+                            setShowCompleted(e.target.checked)}} />
 
             <OverlayTrigger placement="top" container={document.body}
                             overlay={ <Tooltip>Some [or all] triumphs within this title have been completed; these are
                                 hidden by default</Tooltip> }>
-                <div className={showCompleted ? "show-completed show-complete-warning" : "show-complete-warning"}>
+
+                <div className={showCompleted ?
+                    "hide show-complete-warning" : "show-complete-warning"}>
                     <img src={WarningIcon} className="warning-icon" />
-                    <div>Triumphs are being hidden</div>
+                    <div>Triumphs may be hidden</div>
                 </div>
             </OverlayTrigger>
 
@@ -41,8 +55,8 @@ function TitleTriumphs({profiles, searchParams}) {
         <div className="triumphs-outer-container">
             {selectedSeal?.children?.records?.map(seal => {
                 return (
-                    <div className={!showCompleted && triumphCompletions[seal.hash].amountOfCompletions === Object.keys(profiles).length ?
-                        "triumph-container show-completed" : "triumph-container"} key={seal.hash} >
+                    <div className={!showCompleted && triumphCompletions[seal.hash].haveAllProfilesComplete ?
+                        "triumph-container hide" : "triumph-container"} key={seal.hash} >
                         <div className="triumph-attrs-container">
                             <img className="triumph-icon"
                              src={`https://www.bungie.net${seal?.displayProperties?.icon}`} />

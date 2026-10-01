@@ -130,7 +130,6 @@
 .seals-selector-toggles {
   display: flex;
   gap: 10px;
-  /*align-items: center;*/
   user-select: none;
 }
 
@@ -177,10 +176,6 @@
   display: none;
 }
 
-.show-completed {
-  display: none !important;
-}
-
 .active-seal {
   border: 1px solid white;
 }
@@ -210,6 +205,10 @@
   font-style: italic;
   color: #b6b6b6;
   cursor: help;
+
+  &.hide {
+    display: none !important;
+  }
 }
 
 .warning-icon {
@@ -240,6 +239,10 @@ hr.triumph-divider {
   border: 1px solid #676767;
   background-color: #4C4C50;
   font-size: 14px;
+
+  &.hide {
+    display: none !important;
+  }
 }
 
 .triumph-attrs-container {

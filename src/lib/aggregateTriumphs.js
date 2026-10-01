@@ -19,10 +19,12 @@ function aggregateTriumphs (profiles, destinySeals) {
                     }
                 }
 
+                triumphCompletions[triumph.hash].haveAllProfilesComplete = false;
                 // if triumph is complete
                 if (triumphFromPlayerSeal.isTriumphComplete) {
                     triumphCompletions[triumph.hash].amountOfCompletions++;
                     triumphCompletions[triumph.hash].completeProfiles.push(profile);
+                    triumphCompletions[triumph.hash].haveAllProfilesComplete = true;
                 }
                 else if (!triumphFromPlayerSeal.isTriumphComplete) {
                     triumphCompletions[triumph.hash].profilesThatDidNotComplete.push(profile);
