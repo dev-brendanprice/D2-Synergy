@@ -1,17 +1,28 @@
-function filterSealsBySearch(inputText, {originalSealsArray, mutableSealsArray, setMutableSealsArray}) {
+import Fuse from 'fuse.js';
+
+function filterSealsBySearch(inputText, {originalSealsArray, setMutableSealsArray}) {
     // originalSealsArray, mutableSealsArray, setMutableSealsArray are useState variables
 
-    // if searchbar is empty, re-populate search box with seals
+    // if search bar empty, reset
     if (!inputText) {
         setMutableSealsArray(originalSealsArray);
         return;
     }
 
-    // filter seals based on input text
-    const filteredSeals = mutableSealsArray.filter((item) => {
-        return item.displayProperties.uiName.toLowerCase().includes(inputText.toLowerCase());
-    });
-    setMutableSealsArray(filteredSeals);
+    // configure for a fuzzy search using fuse.js
+    const fuseOptions = {
+        keys: [
+            {
+                name: 'displayProperties.uiName',
+                weight: 2
+            },
+            'displayProperties.name'
+        ]
+    };
+
+    const fuse = new Fuse(originalSealsArray, fuseOptions);
+    const fuzzySearchOutput = fuse.search(inputText.toString()).map(v => v.item);
+    setMutableSealsArray(fuzzySearchOutput);
 }
 
 export default filterSealsBySearch;

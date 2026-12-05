@@ -24,18 +24,25 @@ function TitleSelector({profiles, searchParams, setSearchParams}) {
             // calculate roster completion percentage
             const numberOfProfiles = Object.values(profiles)?.length;
             data.map(seal => {
-                const totalPercentSHit = Object.values(profiles).reduce((sum, profile) => {
+                const percentage = Object.values(profiles).reduce((sum, profile) => {
                     const match = profile.seals.find(s => s.hash === seal.hash);
                     return sum + (match ? match.completion.percentComplete : 0);
                 }, 0);
-                seal.rosterPercentComplete = numberOfProfiles > 0 ? totalPercentSHit / numberOfProfiles : 0;
+                seal.rosterPercentComplete = numberOfProfiles > 0 ? percentage / numberOfProfiles : 0;
             });
 
+            const completedTitles = data.filter(seal => seal.rosterPercentComplete === 100);
+            // console.log(completedTitles);
+            // TODO: sort by completion percentage DESC, move 100% items to end of list
+
             // sort by progress or alphabetical
-            const sortedSeals = activeSort === "Progress" ?
-                data.sort((a, b) => a.rosterPercentComplete - b.rosterPercentComplete) :
+            activeSort === "Progress" ?
+                data.filter(seal => seal.rosterPercentComplete !== 100)
+                    .sort((a, b) => b.rosterPercentComplete - a.rosterPercentComplete).push(...completedTitles) :
                 data.sort((a, b) => a.displayProperties.uiName.localeCompare(b.displayProperties.uiName));
 
+            // activeSort === "Progress" ? data.push(completedTitles) : null;
+            const sortedSeals = data;
             setOriginalSealsArray(sortedSeals);
             setMutableSealsArray(sortedSeals);
         });
@@ -48,7 +55,7 @@ function TitleSelector({profiles, searchParams, setSearchParams}) {
             <input className="seal-selector-search" type="text" placeholder="Search seals.."
                    onChange={el => {
                        filterSealsBySearch(el.target.value, {
-                           originalSealsArray, mutableSealsArray, setMutableSealsArray
+                           originalSealsArray, setMutableSealsArray
                        })
                    }}/>
             <TitlesSort activeSort={activeSort} setActiveSort={setActiveSort} mutableSealsArray={mutableSealsArray}

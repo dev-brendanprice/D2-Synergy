@@ -12,6 +12,7 @@
   "dependencies": {
     "@popperjs/core": "^2.11.8",
     "bootstrap": "^5.3.8",
+    "fuse.js": "^7.5.0",
     "idb-keyval": "^6.3.0",
     "react": "^19.2.8",
     "react-bootstrap": "^2.10.10",
