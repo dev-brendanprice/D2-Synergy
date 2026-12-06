@@ -5,7 +5,6 @@ import {useState, useEffect} from "react";
 import {get} from "idb-keyval";
 import filterSealsBySearch from "../lib/filterSeals.js";
 import QuestionIcon from "../static/question-icon.svg";
-import TitlesSort from "./TitlesSort.jsx";
 
 function TitleSelector({profiles, searchParams, setSearchParams}) {
 
@@ -14,7 +13,7 @@ function TitleSelector({profiles, searchParams, setSearchParams}) {
     const [ mutableSealsArray, setMutableSealsArray ] = useState([]); // change this one instead
     const [ showUnobtainable, setShowUnobtainable ] = useState(false);
     const [ hoveredId, setHoveredId ] = useState(null);
-    const [ activeSort, setActiveSort ] = useState("Progress");
+    const [ activeSort ] = useState("Progress");
     // sorts: "Progress" (default, sorts by roster-wide progress), "ABC" (alphabetical)
 
     // get DestinySeals from idb (async)
@@ -58,8 +57,7 @@ function TitleSelector({profiles, searchParams, setSearchParams}) {
                            originalSealsArray, setMutableSealsArray
                        })
                    }}/>
-            <TitlesSort activeSort={activeSort} setActiveSort={setActiveSort} mutableSealsArray={mutableSealsArray}
-                        setMutableSealsArray={setMutableSealsArray} profiles={profiles} />
+
             <div className="seals-selector-toggles">
                 <Form.Check type="switch" id="seal-selector-switch" label="show unobtainable"
                             onChange={(e) =>

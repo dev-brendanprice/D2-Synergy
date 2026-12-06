@@ -31,6 +31,7 @@ function UserRoster({profiles, setProfileData}) {
     function RemoveAllProfiles() {
         navigate("/");
         setProfileData([]);
+        window.location.reload();
     }
 
     const [ , urlPath ] = pathname.split("/");
